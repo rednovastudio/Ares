@@ -19,13 +19,32 @@ jobs:
           done
           if [ -z "$found" ]; then echo "ERREUR: aucun zip avec le dossier ARES/android"; exit 1; fi
           ls ARES
+      - name: Fix Gradle repositories
+        run: |
+          cat > ARES/android/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "ARES"
+          include ':app'
+          EOF
+          cat ARES/android/settings.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - name: Android SDK pieces
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKM" ] || SDKM="$(command -v sdkmanager)"
           yes | "$SDKM" --licenses > /dev/null || true
