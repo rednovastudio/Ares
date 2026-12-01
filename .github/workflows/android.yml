@@ -7,10 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract the uploaded source archive
+      - name: Extract the uploaded zip
         run: |
           ls -la
-          tar xzf ARES_beta_android.tar.gz
+          found=""
+          for f in ./*.zip; do
+            [ -f "$f" ] || continue
+            if unzip -Z1 "$f" | grep '^ARES/android/' > /dev/null; then
+              echo "using $f"; unzip -q "$f"; found=1; break
+            fi
+          done
+          if [ -z "$found" ]; then echo "ERREUR: aucun zip avec le dossier ARES/android"; exit 1; fi
           ls ARES
       - uses: actions/setup-java@v4
         with:
@@ -25,3 +32,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ARES-Android-ARM64
+          path: ARES/android/app/build/outputs/apk/release/*.apk
