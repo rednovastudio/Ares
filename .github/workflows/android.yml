@@ -11,7 +11,7 @@ jobs:
         run: |
           ls -la
           found=""
-          for f in ./*.zip; do
+          for f in ./ARES_lite.zip ./*.zip; do
             [ -f "$f" ] || continue
             if unzip -Z1 "$f" | grep '^ARES/android/' > /dev/null; then
               echo "using $f"; unzip -q "$f"; found=1; break
@@ -19,26 +19,12 @@ jobs:
           done
           if [ -z "$found" ]; then echo "ERREUR: aucun zip avec le dossier ARES/android"; exit 1; fi
           ls ARES
-      - name: Fix Gradle repositories
+      - name: Fetch JoltPhysics
         run: |
-          cat > ARES/android/settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "ARES"
-          include ':app'
-          EOF
-          cat ARES/android/settings.gradle
+          rm -rf ARES/third_party/JoltPhysics
+          mkdir -p ARES/third_party
+          git clone https://github.com/jrouwe/JoltPhysics.git ARES/third_party/JoltPhysics
+          git -C ARES/third_party/JoltPhysics checkout 7c06cfc25903844e2b9e1618bb7b107969f9b607
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
